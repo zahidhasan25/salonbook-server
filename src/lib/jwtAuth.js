@@ -8,13 +8,14 @@ import { getUserById, publicUser } from "./users.js";
 // The jwt plugin signs tokens with a key from the `jwks` collection and
 // publishes the public keys at GET /api/auth/jwks. This verifies a token
 // against those stored keys with `jose`, exactly like any outside service
-// would — issuer/audience are the server's baseURL, matching what the
+// would — issuer/audience are the auth base URL (the CLIENT origin since the
+// same-domain proxy fix — see src/lib/auth.js), matching what the
 // plugin signs (see node_modules/better-auth/dist/plugins/jwt/verify.mjs).
 //
 // Returns the public user object when the token is valid, otherwise null
 // (the caller then falls back to the session cookie / 401).
 
-const ISSUER = () => process.env.BASE_URL || "http://localhost:5000";
+const ISSUER = () => process.env.CLIENT_URL || process.env.BASE_URL || "http://localhost:5000";
 
 export async function getJwtUser(req) {
   try {
